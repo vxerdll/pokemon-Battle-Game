@@ -43,7 +43,7 @@ public class Main{
         int player1choice = sc.nextInt();
         sc.nextLine();
 
-        while(player1choice < 1 || player1choice >9)
+        while(player1choice < 1 || player1choice >9 )
         {
             System.out.println("-----------------------------\n");
             System.out.println("Invalid choice! Choose between 1 and 9:");
@@ -60,31 +60,31 @@ public class Main{
         switch(player1choice){
             
             case 1:
-                player1pokemon = new pokemon("Charmander", "Fire", 100, 20, 10, 50);
+                player1pokemon = new pokemon("Charmander", "Fire", 100, 20, 10, 60);
                 break;
             case 2:
-                player1pokemon = new pokemon("Vulpix", "Fire", 90, 18, 12, 50);
+                player1pokemon = new pokemon("Vulpix", "Fire", 90, 18, 12, 60);
                 break;
             case 3:
-                player1pokemon = new pokemon("Growlithe", "Fire", 110, 22, 8, 50);
+                player1pokemon = new pokemon("Growlithe", "Fire", 110, 22, 8, 60);
                 break;
             case 4:
-                player1pokemon = new pokemon("Squirtle", "Water", 120, 15, 15, 50);
+                player1pokemon = new pokemon("Squirtle", "Water", 120, 15, 15, 60);
                 break;
             case 5:
-                player1pokemon = new pokemon("Psyduck", "Water", 95, 17, 13, 50);
+                player1pokemon = new pokemon("Psyduck", "Water", 95, 17, 13, 60);
                 break;
             case 6:
-                player1pokemon = new pokemon("Poliwag", "Water", 85, 19, 11,50);
+                player1pokemon = new pokemon("Poliwag", "Water", 85, 19, 11,60);
                 break;
             case 7:
-                player1pokemon = new pokemon("Bulbasaur", "Grass", 105, 16, 14, 50);
+                player1pokemon = new pokemon("Bulbasaur", "Grass", 105, 16, 14, 60);
                 break;
             case 8:
-                player1pokemon = new pokemon("Oddish", "Grass", 80, 14, 16, 50);
+                player1pokemon = new pokemon("Oddish", "Grass", 80, 14, 16, 60);
                 break;
             case 9:
-                player1pokemon = new pokemon("Chikorita", "Grass", 115, 13, 17, 50);
+                player1pokemon = new pokemon("Chikorita", "Grass", 115, 13, 17, 60);
                 break;
             default:
                 System.out.println("Invalid choice for Player 1.");

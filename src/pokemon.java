@@ -84,8 +84,8 @@ public class pokemon {
     public void normalAttack(pokemon p1, pokemon p2, String player1Name, String player2Name, int i, int rounds){
         int  base_damage = p1.attack - p2.defense;
         int damage = (int)(base_damage * thetypeadvantage(p1, p2));
-        if(base_damage < 0 || damage < 0){
-            damage = 0;
+        if(base_damage < 5){
+            damage = 5;
         }
         p2.HP = p2.HP - damage;
         if(p2.HP < 0){
@@ -115,8 +115,8 @@ public class pokemon {
     public void SpecialAttack(pokemon p1, pokemon p2, String player1Name, String player2Name, int i, int rounds){
         int base_damage = (p1.attack * 2) - p2.defense;
         int damage = (int)(base_damage * thetypeadvantage(p1, p2));
-        if(base_damage < 0 || damage < 0){
-            damage = 0;
+        if(base_damage < 10 ){
+            damage = 10;
         }
         
         if(p1.energy < 20){
