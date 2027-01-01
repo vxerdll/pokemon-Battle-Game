@@ -4,8 +4,15 @@ import javax.swing.*;
 import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.io.File;
+import javax.sound.sampled.*;
+import java.io.IOException;
 
 public class pokemonGUI3 {
+
+  static Clip musicClip;
+  static boolean soundEnabled = true;
+  static String currentMusicPath = "";
+  static java.util.ArrayList<JButton> soundButtons = new java.util.ArrayList<>();
 
   static Font fredokaBold;
   static Font fredokaSemiBold;
@@ -133,6 +140,7 @@ public class pokemonGUI3 {
     frame.pack();
     frame.setLocationRelativeTo(null);
     frame.setVisible(true);
+    playMusic("assets/sounds/menu.wav");
   }
 
   static JPanel createMenuPage(CardLayout cardLayout, JPanel cards) {
@@ -159,12 +167,16 @@ public class pokemonGUI3 {
     menuPanel.add(howplay_button);
 
     start_button.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
       cardLayout.show(cards, "setup");
     });
 
     howplay_button.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
       cardLayout.show(cards, "help");
     });
+
+    addSoundButton(menuPanel);
     return menuPanel;
   }
 
@@ -193,6 +205,7 @@ public class pokemonGUI3 {
     backButton.setFocusPainted(false);
 
     backButton.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
       cardLayout.show(cards, "menu");
     });
 
@@ -217,8 +230,10 @@ public class pokemonGUI3 {
     continueButton.setFocusPainted(false);
 
     continueButton.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
 
       if (selectedPokemon[0] == -1 || selectedPokemon[1] == -1) {
+        playSound("assets/sounds/error.wav");
         JOptionPane.showMessageDialog(
             setupPanel,
             "Both players must choose a Pokemon!");
@@ -230,6 +245,7 @@ public class pokemonGUI3 {
       String name2 = nameFields[1].getText().trim();
 
       if (name1.isEmpty() || name2.isEmpty()) {
+        playSound("assets/sounds/error.wav");
         JOptionPane.showMessageDialog(
             setupPanel,
             "Please enter both trainer names!");
@@ -253,202 +269,197 @@ public class pokemonGUI3 {
       player1Turn = true;
       updateBattlePage();// hnaaaa winn yt3dlo m3lomat l battle page al defult
       updateTurnButtons();
+      playMusic("assets/sounds/battle.wav");
       cardLayout.show(cards, "battle"); // ydini l battle
     });
 
     setupPanel.add(continueButton);
 
+    addSoundButton(setupPanel);
     return setupPanel;
   }
 
   static JPanel createHelpPage(CardLayout cardLayout, JPanel cards) {
 
-      JPanel helpPanel = new JPanel();
-      helpPanel.setLayout(null);
-      helpPanel.setBackground(cream);
+    JPanel helpPanel = new JPanel();
+    helpPanel.setLayout(null);
+    helpPanel.setBackground(cream);
 
-     
-      JButton backButton = new JButton("Back");
+    JButton backButton = new JButton("Back");
 
-      backButton.setBounds(20, 12, 90, 36);
-      backButton.setFont(fredokaSemiBold);
-      backButton.setForeground(brown);
-      backButton.setBackground(cardColor);
-      backButton.setBorder(new LineBorder(borderColor, 2, true));
-      backButton.setFocusPainted(false);
+    backButton.setBounds(20, 12, 90, 36);
+    backButton.setFont(fredokaSemiBold);
+    backButton.setForeground(brown);
+    backButton.setBackground(cardColor);
+    backButton.setBorder(new LineBorder(borderColor, 2, true));
+    backButton.setFocusPainted(false);
 
-      backButton.addActionListener(e -> {
-          cardLayout.show(cards, "menu");
-      });
+    backButton.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
+      cardLayout.show(cards, "menu");
+    });
 
-      helpPanel.add(backButton);
+    helpPanel.add(backButton);
 
-     
-      JLabel title = new JLabel("HOW TO PLAY");
+    JLabel title = new JLabel("HOW TO PLAY");
 
-      title.setBounds(300, 15, 500, 55);
-      title.setFont(fredokaBold.deriveFont(35f));
-      title.setForeground(brown);
-      title.setHorizontalAlignment(SwingConstants.CENTER);
+    title.setBounds(300, 15, 500, 55);
+    title.setFont(fredokaBold.deriveFont(35f));
+    title.setForeground(brown);
+    title.setHorizontalAlignment(SwingConstants.CENTER);
 
-      helpPanel.add(title);
+    helpPanel.add(title);
 
-      
-      JLabel subtitle = new JLabel("Everything you need to know before the battle!");
+    JLabel subtitle = new JLabel("Everything you need to know before the battle!");
 
-      subtitle.setBounds(250, 65, 600, 25);
-      subtitle.setFont(fredokaRegular);
-      subtitle.setForeground(new Color(0x755440));
-      subtitle.setHorizontalAlignment(SwingConstants.CENTER);
+    subtitle.setBounds(250, 65, 600, 25);
+    subtitle.setFont(fredokaRegular);
+    subtitle.setForeground(new Color(0x755440));
+    subtitle.setHorizontalAlignment(SwingConstants.CENTER);
 
-      helpPanel.add(subtitle);
+    helpPanel.add(subtitle);
 
-      
-      JLabel chooseTitle = new JLabel("1. CHOOSE YOUR POKEMON");
+    JLabel chooseTitle = new JLabel("1. CHOOSE YOUR POKEMON");
 
-      chooseTitle.setBounds(70, 120, 450, 30);
-      chooseTitle.setFont(fredokaBold);
-      chooseTitle.setForeground(brown);
+    chooseTitle.setBounds(70, 120, 450, 30);
+    chooseTitle.setFont(fredokaBold);
+    chooseTitle.setForeground(brown);
 
-      helpPanel.add(chooseTitle);
+    helpPanel.add(chooseTitle);
 
-      JLabel chooseText = new JLabel("Each player chooses one Pokemon and enters their trainer name.");
+    JLabel chooseText = new JLabel("Each player chooses one Pokemon and enters their trainer name.");
 
-      chooseText.setBounds(70, 155, 450, 25);
-      chooseText.setFont(fredokaRegular);
-      chooseText.setForeground(brown);
+    chooseText.setBounds(70, 155, 450, 25);
+    chooseText.setFont(fredokaRegular);
+    chooseText.setForeground(brown);
 
-      helpPanel.add(chooseText);
+    helpPanel.add(chooseText);
 
-      
-      JLabel typesTitle = new JLabel("2. POKEMON TYPES");
+    JLabel typesTitle = new JLabel("2. POKEMON TYPES");
 
-      typesTitle.setBounds(70, 220, 450, 30);
-      typesTitle.setFont(fredokaBold);
-      typesTitle.setForeground(brown);
+    typesTitle.setBounds(70, 220, 450, 30);
+    typesTitle.setFont(fredokaBold);
+    typesTitle.setForeground(brown);
 
-      helpPanel.add(typesTitle);
+    helpPanel.add(typesTitle);
 
-      JLabel fire = new JLabel("FIRE  >  GRASS");
-      fire.setBounds(70, 260, 150, 30);
-      fire.setFont(fredokaSemiBold);
-      fire.setForeground(new Color(0xAE4524));
-      helpPanel.add(fire);
+    JLabel fire = new JLabel("FIRE  >  GRASS");
+    fire.setBounds(70, 260, 150, 30);
+    fire.setFont(fredokaSemiBold);
+    fire.setForeground(new Color(0xAE4524));
+    helpPanel.add(fire);
 
-      JLabel water = new JLabel("WATER  >  FIRE");
-      water.setBounds(230, 260, 150, 30);
-      water.setFont(fredokaSemiBold);
-      water.setForeground(new Color(0x2F6E8C));
-      helpPanel.add(water);
+    JLabel water = new JLabel("WATER  >  FIRE");
+    water.setBounds(230, 260, 150, 30);
+    water.setFont(fredokaSemiBold);
+    water.setForeground(new Color(0x2F6E8C));
+    helpPanel.add(water);
 
-      JLabel grass = new JLabel("GRASS  >  WATER");
-      grass.setBounds(390, 260, 170, 30);
-      grass.setFont(fredokaSemiBold);
-      grass.setForeground(new Color(0x41703A));
-      helpPanel.add(grass);
+    JLabel grass = new JLabel("GRASS  >  WATER");
+    grass.setBounds(390, 260, 170, 30);
+    grass.setFont(fredokaSemiBold);
+    grass.setForeground(new Color(0x41703A));
+    helpPanel.add(grass);
 
-      
-      JLabel actionsTitle = new JLabel("3. BATTLE ACTIONS");
+    JLabel actionsTitle = new JLabel("3. BATTLE ACTIONS");
 
-      actionsTitle.setBounds(620, 120, 400, 30);
-      actionsTitle.setFont(fredokaBold);
-      actionsTitle.setForeground(brown);
+    actionsTitle.setBounds(620, 120, 400, 30);
+    actionsTitle.setFont(fredokaBold);
+    actionsTitle.setForeground(brown);
 
-      helpPanel.add(actionsTitle);
+    helpPanel.add(actionsTitle);
 
-      JLabel normal = new JLabel("NORMAL ATTACK");
+    JLabel normal = new JLabel("NORMAL ATTACK");
 
-      normal.setBounds(620, 160, 200, 25);
-      normal.setFont(fredokaSemiBold);
-      normal.setForeground(new Color(0x8A5F42));
+    normal.setBounds(620, 160, 200, 25);
+    normal.setFont(fredokaSemiBold);
+    normal.setForeground(new Color(0x8A5F42));
 
-      helpPanel.add(normal);
+    helpPanel.add(normal);
 
-      JLabel normalText = new JLabel("A regular attack. No energy required.");
+    JLabel normalText = new JLabel("A regular attack. No energy required.");
 
-      normalText.setBounds(620, 187, 400, 25);
-      normalText.setFont(fredokaRegular);
-      normalText.setForeground(brown);
+    normalText.setBounds(620, 187, 400, 25);
+    normalText.setFont(fredokaRegular);
+    normalText.setForeground(brown);
 
-      helpPanel.add(normalText);
+    helpPanel.add(normalText);
 
-      JLabel special = new JLabel("SPECIAL ATTACK");
+    JLabel special = new JLabel("SPECIAL ATTACK");
 
-      special.setBounds(620, 225, 200, 25);
-      special.setFont(fredokaSemiBold);
-      special.setForeground(new Color(0xAE4524));
+    special.setBounds(620, 225, 200, 25);
+    special.setFont(fredokaSemiBold);
+    special.setForeground(new Color(0xAE4524));
 
-      helpPanel.add(special);
+    helpPanel.add(special);
 
-      JLabel specialText = new JLabel("A stronger attack that costs 20 energy.");
+    JLabel specialText = new JLabel("A stronger attack that costs 20 energy.");
 
-      specialText.setBounds(620, 252, 400, 25);
-      specialText.setFont(fredokaRegular);
-      specialText.setForeground(brown);
+    specialText.setBounds(620, 252, 400, 25);
+    specialText.setFont(fredokaRegular);
+    specialText.setForeground(brown);
 
-      helpPanel.add(specialText);
+    helpPanel.add(specialText);
 
-      JLabel potion = new JLabel("POTION");
+    JLabel potion = new JLabel("POTION");
 
-      potion.setBounds(620, 290, 200, 25);
-      potion.setFont(fredokaSemiBold);
-      potion.setForeground(new Color(0x41703A));
+    potion.setBounds(620, 290, 200, 25);
+    potion.setFont(fredokaSemiBold);
+    potion.setForeground(new Color(0x41703A));
 
-      helpPanel.add(potion);
+    helpPanel.add(potion);
 
-      JLabel potionText = new JLabel("Restores 25 HP. Each Pokemon has 3 potions.");
+    JLabel potionText = new JLabel("Restores 25 HP. Each Pokemon has 3 potions.");
 
-      potionText.setBounds(620, 317, 400, 25);
-      potionText.setFont(fredokaRegular);
-      potionText.setForeground(brown);
+    potionText.setBounds(620, 317, 400, 25);
+    potionText.setFont(fredokaRegular);
+    potionText.setForeground(brown);
 
-      helpPanel.add(potionText);
+    helpPanel.add(potionText);
 
-      
-      JLabel turnsTitle = new JLabel("4. TAKE TURNS");
+    JLabel turnsTitle = new JLabel("4. TAKE TURNS");
 
-      turnsTitle.setBounds(70, 350, 450, 30);
-      turnsTitle.setFont(fredokaBold);
-      turnsTitle.setForeground(brown);
+    turnsTitle.setBounds(70, 350, 450, 30);
+    turnsTitle.setFont(fredokaBold);
+    turnsTitle.setForeground(brown);
 
-      helpPanel.add(turnsTitle);
+    helpPanel.add(turnsTitle);
 
-      JLabel turnsText = new JLabel("Take turns. Only the current player's buttons are enabled.");
+    JLabel turnsText = new JLabel("Take turns. Only the current player's buttons are enabled.");
 
-      turnsText.setBounds(70, 385, 450, 25);
-      turnsText.setFont(fredokaRegular);
-      turnsText.setForeground(brown);
+    turnsText.setBounds(70, 385, 450, 25);
+    turnsText.setFont(fredokaRegular);
+    turnsText.setForeground(brown);
 
-      helpPanel.add(turnsText);
+    helpPanel.add(turnsText);
 
-      
-      JLabel winnerTitle = new JLabel("5. HOW TO WIN");
+    JLabel winnerTitle = new JLabel("5. HOW TO WIN");
 
-      winnerTitle.setBounds(620, 400, 400, 30);
-      winnerTitle.setFont(fredokaBold);
-      winnerTitle.setForeground(brown);
+    winnerTitle.setBounds(620, 400, 400, 30);
+    winnerTitle.setFont(fredokaBold);
+    winnerTitle.setForeground(brown);
 
-      helpPanel.add(winnerTitle);
+    helpPanel.add(winnerTitle);
 
-      JLabel winnerText = new JLabel("Reduce your opponent's HP to zero to win!");
+    JLabel winnerText = new JLabel("Reduce your opponent's HP to zero to win!");
 
-      winnerText.setBounds(620, 435, 400, 25);
-      winnerText.setFont(fredokaRegular);
-      winnerText.setForeground(brown);
+    winnerText.setBounds(620, 435, 400, 25);
+    winnerText.setFont(fredokaRegular);
+    winnerText.setForeground(brown);
 
-      helpPanel.add(winnerText);
+    helpPanel.add(winnerText);
 
-     
-      JLabel goodLuck = new JLabel("GOOD LUCK, TRAINERS!");
+    JLabel goodLuck = new JLabel("GOOD LUCK, TRAINERS!");
 
-      goodLuck.setBounds(350, 535, 400, 40);
-      goodLuck.setFont(fredokaBold.deriveFont(25f));
-      goodLuck.setForeground(new Color(0x8A5F42));
-      goodLuck.setHorizontalAlignment(SwingConstants.CENTER);
+    goodLuck.setBounds(350, 535, 400, 40);
+    goodLuck.setFont(fredokaBold.deriveFont(25f));
+    goodLuck.setForeground(new Color(0x8A5F42));
+    goodLuck.setHorizontalAlignment(SwingConstants.CENTER);
 
-      helpPanel.add(goodLuck);
+    helpPanel.add(goodLuck);
+    addSoundButton(helpPanel);
 
-      return helpPanel;
+    return helpPanel;
   }
 
   static JPanel createPlayerPanel(String playerName, int playerIndex) {
@@ -459,8 +470,6 @@ public class pokemonGUI3 {
 
     panel.setBorder(
         new LineBorder(borderColor, 3, true));
-
-    
 
     JLabel title = new JLabel(playerName);
 
@@ -560,13 +569,12 @@ public class pokemonGUI3 {
 
       pokemonButton.add(typeLabel);
 
-      
-
       pokemonButton.addActionListener(e -> {
 
         for (Component component : pokemonGrid.getComponents()) {
 
           if (component instanceof JButton) {
+            playSound("assets/sounds/button.wav");
 
             component.setBackground(cardColor);
 
@@ -609,6 +617,7 @@ public class pokemonGUI3 {
     backButton.setFocusPainted(false);
 
     backButton.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
       cardLayout.show(cards, "setup");
     });
 
@@ -835,6 +844,7 @@ public class pokemonGUI3 {
     player2SpecialButton.addActionListener(e -> specialAttack(false));
     player2PotionButton.addActionListener(e -> usePotion(false));
 
+    addSoundButton(battlePanel);
     return battlePanel;
   }
 
@@ -896,6 +906,7 @@ public class pokemonGUI3 {
         1);
 
     int damage = oldHP - defender.HP;
+    playAttackSound(false, isPlayer1);
 
     battleMessage.setText(
         attacker.name + " attacked! " +
@@ -939,6 +950,7 @@ public class pokemonGUI3 {
 
     if (attacker.energy < 20) {
       battleMessage.setText("Not enough energy! You need 20.");
+      playSound("assets/sounds/error.wav");
       return;
     }
 
@@ -953,6 +965,7 @@ public class pokemonGUI3 {
         1);
 
     int damage = oldHP - defender.HP;
+    playAttackSound(true, isPlayer1);
 
     battleMessage.setText(
         attacker.name + " used Special Attack! " +
@@ -984,12 +997,14 @@ public class pokemonGUI3 {
 
     if (user.potions <= 0) {
       battleMessage.setText(user.name + " has no potions left!");
+      playSound("assets/sounds/error.wav");
       return;
     }
 
     int oldHP = user.HP;
 
     user.usePotion(user);
+    playSound("assets/sounds/drink.wav");
 
     int restoredHP = user.HP - oldHP;
 
@@ -1070,7 +1085,9 @@ public class pokemonGUI3 {
     winnerPanel.add(playAgainButton);
 
     playAgainButton.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
       player1Turn = true;
+      playMusic("assets/sounds/menu.wav");
       cardLayout.show(cards, "setup");
     });
 
@@ -1084,8 +1101,11 @@ public class pokemonGUI3 {
     winnerPanel.add(menuButton);
 
     menuButton.addActionListener(e -> {
+      playSound("assets/sounds/button.wav");
       cardLayout.show(cards, "menu");
     });
+
+    addSoundButton(winnerPanel);
 
     return winnerPanel;
   }
@@ -1121,6 +1141,8 @@ public class pokemonGUI3 {
 
     winnerImageLabel.setIcon(new ImageIcon(resizedImage));
 
+    stopMusic();
+    playSound("assets/sounds/victory.wav");
     cardLayout.show(cards, "winner");
   }
 
@@ -1201,6 +1223,151 @@ public class pokemonGUI3 {
     player2Energy.setMaximum(player2.getPokemon().maxEnergy);
     player2Energy.setValue(player2.getPokemon().energy);
 
+  }
+
+  static void playMusic(String path) {
+
+    currentMusicPath = path;
+
+    if (musicClip != null) {
+      musicClip.stop();
+      musicClip.close();
+      musicClip = null;
+    }
+
+    if (!soundEnabled || path.isEmpty()) {
+      return;
+    }
+
+    try {
+      File file = new File(path);
+
+      AudioInputStream audio = AudioSystem.getAudioInputStream(file);
+
+      musicClip = AudioSystem.getClip();
+      musicClip.open(audio);
+      audio.close();
+
+      setVolume(musicClip, -19f);
+      musicClip.loop(Clip.LOOP_CONTINUOUSLY);
+
+    } catch (Exception e) {
+      System.out.println("Music error: " + e.getMessage());
+    }
+  }
+
+  static void setVolume(Clip clip, float volume) {
+
+    if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+
+      FloatControl gain = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+
+      float min = gain.getMinimum();
+      float max = gain.getMaximum();
+
+      gain.setValue(Math.max(min, Math.min(max, volume)));
+    }
+  }
+
+  static void playAttackSound(boolean special, boolean isPlayer1) {
+
+    int index;
+
+    if (isPlayer1) {
+      index = selectedPokemon[0];
+    } else {
+      index = selectedPokemon[1];
+    }
+
+    String sound;
+
+    if (index <= 2) {
+
+      sound = special ? "firespattack.wav" : "fireattack.wav";
+
+    } else if (index <= 5) {
+
+      sound = special ? "waterspattack.wav" : "waterattack.wav";
+
+    } else {
+
+      sound = special ? "airspattack.wav" : "airattack.wav";
+    }
+
+    playSound("assets/sounds/" + sound);
+  }
+
+  static void stopMusic() {
+
+    if (musicClip != null) {
+      musicClip.stop();
+      musicClip.close();
+      musicClip = null;
+    }
+
+    currentMusicPath = "";
+  }
+
+  static void addSoundButton(JPanel panel) {
+
+    JButton button = new JButton(
+        soundEnabled ? "SOUND ON" : "SOUND OFF");
+
+    button.setBounds(970, 12, 110, 36);
+    button.setFont(fredokaSemiBold.deriveFont(13f));
+    button.setForeground(brown);
+    button.setBackground(cardColor);
+    button.setBorder(new LineBorder(borderColor, 2, true));
+    button.setFocusPainted(false);
+
+    button.addActionListener(e -> toggleSound());
+
+    soundButtons.add(button);
+    panel.add(button);
+  }
+
+  static void playSound(String path) {
+
+    if (!soundEnabled) {
+      return;
+    }
+
+    try {
+      File file = new File(path);
+      AudioInputStream audio = AudioSystem.getAudioInputStream(file);
+
+      Clip clip = AudioSystem.getClip();
+      clip.open(audio);
+      setVolume(clip,10f);
+
+      clip.addLineListener(event -> {
+        if (event.getType() == LineEvent.Type.STOP) {
+          clip.close();
+        }
+      });
+
+      clip.start();
+
+    } catch (Exception e) {
+      System.out.println("Sound error: " + e.getMessage());
+    }
+  }
+
+  static void toggleSound() {
+
+    soundEnabled = !soundEnabled;
+
+    if (soundEnabled) {
+      playMusic(currentMusicPath);
+    } else {
+      if (musicClip != null) {
+        musicClip.stop();
+      }
+    }
+
+    for (JButton button : soundButtons) {
+      button.setText(soundEnabled ? "SOUND ON" : "SOUND OFF");
+    }
   }
 
 }
